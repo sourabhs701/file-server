@@ -1,0 +1,35 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "file-server",
+	"main": "src/index.ts",
+	"compatibility_date": "2025-09-13",
+	"observability": {
+		"enabled": true
+	},
+	"routes": [
+		{
+			"pattern": "files.srb.codes",
+			"custom_domain": true
+		}
+	],
+	"kv_namespaces": [
+		{
+			"binding": "LOCALHOST_KV",
+			"id": "2db261f7c6444a52982de6bcc50603a8",
+			"preview_id": "a5e58c36c5404274805f42e6500903ab"
+		},
+		{
+			"binding": "AIHEAD_KV",
+			"id": "bf24ff3bac8a48679693e17258830c00",
+			"preview_id": "e344c81f14cb4ce49bbe5ae9824a491c"
+		},
+		{
+			"binding": "MAKETHUMB_KV",
+			"id": "3a45890d1634408583ed837a9b0110ac",
+			"preview_id": "c10aaab4a63342b998064144ba6408fb"
+		}
+	],
+	"vars": {
+		"CLERK_JWT_KEY": "-----BEGIN PUBLIC KEY-----KEY-----END PUBLIC KEY-----"
+	}
+}
