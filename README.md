@@ -4,7 +4,7 @@ A Cloudflare Workers-based file server that provides secure file upload function
 
 ## Overview
 
-This file server generates presigned S3 upload URLs for authenticated users and tracks uploaded files using Cloudflare KV storage. It supports multiple tenants (aihead, localhost, makethumb) with separate KV namespaces.
+This file server generates presigned S3 upload URLs for authenticated users. It supports multiple tenants (aihead, localhost, makethumb).
 
 ## System Design Diagram
 
@@ -14,10 +14,8 @@ This file server generates presigned S3 upload URLs for authenticated users and 
 
 - 🔐 **Clerk Authentication** - JWT token verification
 - 🪣 **S3 Integration** - Presigned upload URLs for secure file uploads
-- 🗄️ **KV Storage** - Track user files across tenants
 - 🌐 **Multi-tenant** - Support for multiple applications
 - 🔒 **CORS Support** - Configured for web applications
-
 
 ## API Endpoints
 
@@ -55,35 +53,6 @@ curl -X GET "https://files.srb.codes/example.jpg?contentType=image/jpeg" \
 }
 ```
 
-### List User Files
-
-Get a list of all files uploaded by the authenticated user.
-
-**Endpoint:** `GET /files`
-
-**Headers:**
-
-```
-Authorization: Bearer <clerk_jwt_token>
-```
-
-**Example Request:**
-
-```bash
-curl -X GET "https://files.srb.codes/files" \
-  -H "Authorization: Bearer YOUR_CLERK_JWT_TOKEN"
-```
-
-**Response:**
-
-```json
-{
-	"ok": true,
-	"files": ["tenant/user-id/file1.jpg", "tenant/user-id/file2.pdf"],
-	"count": 2
-}
-```
-
 ## Authentication
 
 This server uses Clerk for authentication. Users must include a valid Clerk JWT token in the `Authorization` header.
@@ -92,7 +61,6 @@ This server uses Clerk for authentication. Users must include a valid Clerk JWT 
 
 1. **Get Upload URL**: Call `GET /:filename` with authentication to get a presigned S3 URL
 2. **Upload File**: Use the returned `uploadUrl` to upload your file directly to S3
-3. **File Tracking**: The server automatically tracks the uploaded file in KV storage
 
 ### Example Upload Flow
 
@@ -120,30 +88,13 @@ if (uploadResponse.ok) {
 }
 ```
 
-
 ## Configuration
-
-### KV Namespaces
-
-Configure KV namespaces in `wrangler.jsonc`:
-
-```json
-"kv_namespaces": [
-  {
-    "binding": "LOCALHOST_KV",
-    "id": "your-kv-namespace-id",
-    "preview_id": "your-preview-kv-namespace-id"
-  }
-]
-```
-
 
 ## Architecture
 
 - **Runtime**: Cloudflare Workers
 - **Authentication**: Clerk JWT tokens
 - **Storage**: AWS S3 (via presigned URLs)
-- **Metadata**: Cloudflare KV
 - **Framework**: Hono.js
 
 ## Security

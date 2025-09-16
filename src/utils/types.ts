@@ -29,8 +29,4 @@ export type Env = {
     AWS_S3_BUCKET_NAME: string
 
     CLERK_JWT_KEY: string
-
-    LOCALHOST_KV: KVNamespace
-    AIHEAD_KV: KVNamespace
-    MAKETHUMB_KV: KVNamespace
 }

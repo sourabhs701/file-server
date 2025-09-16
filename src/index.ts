@@ -3,7 +3,6 @@ import { cors } from 'hono/cors'
 import { verifyClerkToken } from './utils/middelware'
 import { generateUploadUrl } from './lib/s3'
 import { Env, Variables } from './utils/types'
-import { requireKVNamespace, appendKeyToUserList, getUserKeyList } from './utils/kv'
 
 
 
@@ -25,14 +24,12 @@ app.get('/:filename', verifyClerkToken, async (c) => {
 	const key = `${tenantId}/${user.sub}/${filename}`
 
 	try {
-		const kvNamespace = requireKVNamespace(tenantId, c.env)
 
 		const {
 			uploadUrl,
 			expiresIn: UPLOAD_EXPIRES_IN,
-		} = await generateUploadUrl(key, contentType ? contentType : '', c.env as Env)
+		} = await generateUploadUrl(key, contentType ? contentType : '', c.env)
 
-		await appendKeyToUserList(kvNamespace, user.sub, key)
 
 		console.log('key', key)
 		return c.json({
@@ -46,22 +43,5 @@ app.get('/:filename', verifyClerkToken, async (c) => {
 	}
 })
 
-app.get('/files', verifyClerkToken, async (c) => {
-	const user = c.get('user')
-	const tenantId = c.get('tenantId')
-
-	try {
-		const kvNamespace = requireKVNamespace(tenantId, c.env)
-		const userKeys = await getUserKeyList(kvNamespace, user.sub)
-
-		return c.json({
-			ok: true,
-			files: userKeys,
-			count: userKeys.length
-		}, 200)
-	} catch (error) {
-		return c.json({ error: (error as Error).message }, 500)
-	}
-})
 
 export default app
